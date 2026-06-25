@@ -1,0 +1,498 @@
+<!-- 台湾華語 二音節 声調20パターン ドリル盤 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --bg:#eef0ec; --panel:#ffffff; --ink:#1b1f24; --muted:#6b7178;
+    --line:#dcdfd9; --line2:#e8eae5;
+    --t1:#2563b0; --t2:#2e8b57; --t3:#c8861e; --t4:#c0392b; --t0:#8a8f98;
+    --done:#0f7a52; --done-bg:#e7f3ec;
+    --radius:14px;
+    --serif:"Noto Serif CJK TC","Noto Serif TC","Songti TC","Hiragino Mincho ProN",serif;
+    --sans:"Hiragino Sans","Noto Sans CJK JP","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.5;padding:22px 16px 104px}
+  .wrap{max-width:1040px;margin:0 auto}
+
+  header{margin:4px 2px 18px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(26px,4.5vw,38px);margin:6px 0 6px;letter-spacing:.01em}
+  .sub{color:var(--muted);font-size:14px;max-width:62ch}
+
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 2px 14px}
+  .progress{font-size:13px;color:var(--muted);margin-right:auto}
+  .progress b{color:var(--ink);font-variant-numeric:tabular-nums}
+  button.ctrl{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink);
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
+  button.ctrl:hover{border-color:#bfc4bb}
+  button.ctrl[aria-pressed="true"]{background:#1b1f24;color:#fff;border-color:#1b1f24}
+  button.ctrl:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+
+  /* tone matrix */
+  .matrix{display:grid;grid-template-columns:auto repeat(5,1fr);gap:8px}
+  .corner{display:flex;align-items:flex-end;justify-content:center;font-size:11px;color:var(--muted);
+    text-align:center;padding:4px;font-weight:700;line-height:1.25}
+  .colhead,.rowhead{display:flex;align-items:center;justify-content:center;gap:7px;
+    font-weight:700;font-size:13px;color:var(--ink)}
+  .colhead{flex-direction:column;padding-bottom:2px;gap:4px}
+  .rowhead{writing-mode:initial;min-width:46px}
+  .tone-dot{width:9px;height:9px;border-radius:50%}
+  .glyph{display:inline-block}
+
+  .cell{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:11px 11px 10px;cursor:pointer;position:relative;min-height:118px;
+    display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s,border-color .12s}
+  .cell:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,30,25,.07);border-color:#cfd4cb}
+  .cell:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+  .cell.done{background:var(--done-bg);border-color:#bfe0cd}
+  .cell .topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;min-height:22px}
+  .contours{display:flex;gap:5px}
+  .tag{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;color:#fff}
+  .tag.half{background:var(--t3)}
+  .tag.sandhi{background:var(--t2)}
+  .chars{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:.04em;margin:3px 0 1px}
+  .py{font-size:15px;font-weight:700;letter-spacing:.01em;margin-bottom:auto}
+  .mean{font-size:12px;color:var(--muted);margin-top:6px}
+  .changed{font-size:11px;color:var(--t2);font-weight:700;margin-top:2px}
+  .play{position:absolute;bottom:9px;right:9px;width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--ink);transition:background .15s,border-color .15s}
+  .play:hover{background:#f4f5f2;border-color:#bfc4bb}
+  .play:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+  .play svg{width:13px;height:13px;margin-left:2px}
+  .play.speaking{background:#1b1f24;border-color:#1b1f24;color:#fff}
+  .hide-mean .mean{visibility:hidden}
+  .hide-py .py{visibility:hidden}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:16px 2px 0;font-size:12px;color:var(--muted)}
+  .legend .item{display:flex;align-items:center;gap:6px}
+
+  .sandhi-sec{margin-top:26px}
+  .sandhi-sec h2{font-family:var(--serif);font-weight:600;font-size:21px;margin:0 0 4px}
+  .sandhi-sec .lead{color:var(--muted);font-size:13.5px;margin:0 0 12px;max-width:64ch}
+  .scount{font-size:13px;color:var(--muted)}.scount b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .grouplab{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .grouplab .rule{font-weight:600;color:var(--muted);font-size:12px}
+  .flowrow{display:flex;flex-wrap:wrap;gap:8px}
+  .cell.sm{flex:1 1 134px;max-width:172px;min-height:0;padding:10px 10px 9px}
+  .cell.sm .chars{font-size:26px}
+  .cell.sm .py{font-size:14px;margin-bottom:4px}
+  .rulecap{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600}
+
+  .notes{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px}
+  .note h3{margin:0 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .note p,.note li{font-size:13.5px;margin:6px 0}
+  .note ol{margin:6px 0;padding-left:18px}
+  .note code{font-family:var(--sans);font-weight:800;color:var(--ink);background:#f1f3ee;padding:1px 5px;border-radius:5px}
+  .voicewarn{display:none;background:#fff6e6;border:1px solid #f0d9a8;color:#7a5a14;
+    font-size:12.5px;border-radius:10px;padding:9px 12px;margin:12px 2px 0}
+  .voicewarn.show{display:block}
+
+  footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center}
+
+  .recbar{position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    padding:9px 14px;display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .recbar button{font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;
+    border-radius:999px;padding:9px 15px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,opacity .15s}
+  .recbar button:hover{border-color:#bfc4bb}
+  .recbar button:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+  .recbar button:disabled{opacity:.4;cursor:not-allowed}
+  #recBtn{border-color:#e3b4ae;color:var(--t4)}
+  #recBtn .rdot{width:10px;height:10px;border-radius:50%;background:var(--t4)}
+  #recBtn.recording{background:var(--t4);color:#fff;border-color:var(--t4)}
+  #recBtn.recording .rdot{background:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .recstatus{font-size:12px;color:var(--muted);flex-basis:100%;text-align:center;margin-top:1px}
+  .recstatus.err{color:var(--t4)}
+
+  @media (max-width:760px){
+    .matrix{grid-template-columns:auto repeat(5,1fr);gap:5px}
+    .cell{padding:8px 7px 8px;min-height:104px;border-radius:11px}
+    .chars{font-size:23px}.py{font-size:13px}.mean{font-size:10.5px}
+    .colhead{font-size:11px}.rowhead{font-size:11px;min-width:30px}
+    .corner{font-size:9px}
+    .play{width:26px;height:26px;bottom:6px;right:6px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">台湾華語 · 自主トレ</div>
+    <h1>二音節 声調 20パターン ドリル盤</h1>
+    <div class="sub">単語はほぼ2文字＝声調が2つ連結する。その全組み合わせ「4声×（4声＋軽声）＝20」を、崩れずに言えるようにする盤。カードをタップで発音（台湾華語の音声）、本体をタップで「今日やった」マーク。</div>
+  </header>
+
+  <div class="bar">
+    <div class="progress">今日: <b id="cnt">0</b> / 20</div>
+    <button class="ctrl" id="tmean" aria-pressed="false">意味を隠す</button>
+    <button class="ctrl" id="tpy" aria-pressed="false">ピンインを隠す</button>
+    <button class="ctrl" id="reset">マークをリセット</button>
+  </div>
+
+  <div class="voicewarn" id="voicewarn">この端末に台湾華語（zh-TW）の音声が見つからないため、別の中国語音声で再生します。発音はあくまで参考に。お手本は台湾人の録音音源で確認するのが確実です。</div>
+
+  <div class="matrix" id="matrix"></div>
+
+  <div class="legend">
+    <span class="item"><span class="tone-dot" style="background:var(--t1)"></span>第1声（高く平ら）</span>
+    <span class="item"><span class="tone-dot" style="background:var(--t2)"></span>第2声（上げる）</span>
+    <span class="item"><span class="tone-dot" style="background:var(--t3)"></span>第3声（低く抑える）</span>
+    <span class="item"><span class="tone-dot" style="background:var(--t4)"></span>第4声（落とす）</span>
+    <span class="item"><span class="tone-dot" style="background:var(--t0)"></span>軽声（軽く添える）</span>
+  </div>
+
+  <section class="sandhi-sec">
+    <h2>変調ドリル：不 / 一</h2>
+    <p class="lead">この2語は「後ろが何声か」で読みが変わる。表記は元のまま（不 bù・一 yī）だが、口では下のように言う。変化する側を色つきで、変化しない例も並べてある。<span class="scount">　済: <b id="scnt">0</b> / 12</span></p>
+    <div class="grouplab">不 <span class="rule">本来は四声 bù。後ろが四声のときだけ bú（二声）に変わる</span></div>
+    <div class="flowrow" id="rowBu"></div>
+    <div class="grouplab">一 <span class="rule">本来は一声 yī。後ろが1〜3声→yì（四声）、4声→yí（二声）。序数・名称はそのまま</span></div>
+    <div class="flowrow" id="rowYi"></div>
+  </section>
+
+  <div class="notes">
+    <div class="note">
+      <h3>変調（口に出すと変わる）</h3>
+      <p><b>三声＋三声</b> → 前が二声化。<code>你好 nǐ hǎo</code> は口では <code>ní hǎo</code>。表記は nǐ のまま。</p>
+      <p><b>不 bù</b> → 後ろが四声なら <code>bú</code>。例: 不是 <code>bú shì</code>。</p>
+      <p><b>一 yī</b> → 一杯 <code>yì bēi</code>（後ろが1〜3声→4声）／一件 <code>yí jiàn</code>（後ろが4声→2声）。</p>
+    </div>
+    <div class="note">
+      <h3>半三声「半」マーク</h3>
+      <p>三声の後ろに三声以外が来るとき、最初の三声は<b>下げるだけで上げ戻さない</b>（＝低い音で抑える）。老師・旅行・請問・椅子がこれ。最初から半三声で練習するのがコツ。</p>
+    </div>
+    <div class="note">
+      <h3>毎日のループ</h3>
+      <ol>
+        <li>カードの発音を聞く</li>
+        <li>かぶせて声に出す</li>
+        <li>自分の声をスマホで録音</li>
+        <li>聞き比べて差を直す</li>
+      </ol>
+      <p>苦手な <b>三声＋二声（牛奶・旅行）</b> と <b>三声連続（你好）</b> を重点的に。</p>
+    </div>
+    <div class="note">
+      <h3>台湾華語メモ</h3>
+      <p>軽声は台湾ではやや<b>はっきり</b>発音されがち（媽媽・謝謝など）。そり舌(zh/ch/sh)も軽め。お手本は台湾人音源にして「自分のモデルに寄せる」のが現地で通じる近道。</p>
+    </div>
+  </div>
+
+  <footer>枠組み（20パターン・変調・半三声）の出典は前回まで参照。代表語は台湾で通じる常用語で構成。</footer>
+</div>
+
+<div class="recbar">
+  <button id="recBtn"><span class="rdot"></span><span id="recLabel">録音</span></button>
+  <button id="playBtn" disabled>▶ 自分の声</button>
+  <button id="cmpBtn" disabled>お手本 → 自分</button>
+  <div class="recstatus" id="recStatus">マイクで自分の声を1つ録音 → 聞き比べ（保存はしません）</div>
+</div>
+
+<script>
+const T={1:'var(--t1)',2:'var(--t2)',3:'var(--t3)',4:'var(--t4)',0:'var(--t0)'};
+// 声調の高低カーブ（小さなSVG）
+function contour(tone){
+  const c=T[tone];const s='stroke="'+c+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  let p='';
+  if(tone===1) p='<path '+s+' d="M3 5 L29 5"/>';
+  else if(tone===2) p='<path '+s+' d="M4 17 L28 5"/>';
+  else if(tone===3) p='<path '+s+' d="M4 7 L13 17 L28 9"/>';
+  else if(tone===4) p='<path '+s+' d="M4 5 L28 17"/>';
+  else p='<circle cx="16" cy="11" r="2.6" fill="'+c+'" stroke="none"/>';
+  return '<svg class="glyph" viewBox="0 0 32 22" width="30" height="20" aria-hidden="true">'+p+'</svg>';
+}
+// データ: 行=前の声調 / 列=後ろの声調(0=軽声)
+const DATA=[
+ [1,1,'咖啡','kā','fēi',1,1,'コーヒー'],
+ [1,2,'中文','zhōng','wén',1,2,'中国語'],
+ [1,3,'開始','kāi','shǐ',1,3,'始める'],
+ [1,4,'高興','gāo','xìng',1,4,'嬉しい'],
+ [1,0,'媽媽','mā','ma',1,0,'お母さん'],
+ [2,1,'房間','fáng','jiān',2,1,'部屋'],
+ [2,2,'銀行','yín','háng',2,2,'銀行'],
+ [2,3,'牛奶','niú','nǎi',2,3,'牛乳'],
+ [2,4,'學校','xué','xiào',2,4,'学校'],
+ [2,0,'朋友','péng','you',2,0,'友達'],
+ [3,1,'老師','lǎo','shī',3,1,'先生',{half:1}],
+ [3,2,'旅行','lǚ','xíng',3,2,'旅行',{half:1}],
+ [3,3,'你好','nǐ','hǎo',3,3,'こんにちは',{sandhi:'ní hǎo'}],
+ [3,4,'請問','qǐng','wèn',3,4,'すみません',{half:1}],
+ [3,0,'椅子','yǐ','zi',3,0,'椅子',{half:1}],
+ [4,1,'麵包','miàn','bāo',4,1,'パン'],
+ [4,2,'大學','dà','xué',4,2,'大学'],
+ [4,3,'電腦','diàn','nǎo',4,3,'パソコン'],
+ [4,4,'再見','zài','jiàn',4,4,'さようなら'],
+ [4,0,'謝謝','xiè','xie',4,0,'ありがとう'],
+];
+const colTones=[1,2,3,4,0];
+const colLabel={1:'1声',2:'2声',3:'3声',4:'4声',0:'軽声'};
+
+// ---- 進捗の保存（localStorage） ----
+const KEY='tone-drill:done:v1';
+let done=new Set();
+function loadDone(){
+  try{const v=localStorage.getItem(KEY);if(v)JSON.parse(v).forEach(k=>done.add(k));}
+  catch(e){}
+}
+function saveDone(){
+  try{localStorage.setItem(KEY,JSON.stringify([...done]));}catch(e){}
+}
+
+const matrix=document.getElementById('matrix');
+function build(){
+  matrix.innerHTML='';
+  matrix.appendChild(el('div','corner','前↓ ＼ 後ろ→'));
+  colTones.forEach(t=>{
+    const h=el('div','colhead');h.innerHTML=contour(t)+'<span>'+colLabel[t]+'</span>';
+    matrix.appendChild(h);
+  });
+  [1,2,3,4].forEach(row=>{
+    const rh=el('div','rowhead');rh.innerHTML=contour(row)+'<span>'+row+'声</span>';
+    matrix.appendChild(rh);
+    colTones.forEach(col=>{
+      const d=DATA.find(x=>x[0]===row&&x[1]===col);
+      matrix.appendChild(card(d));
+    });
+  });
+  updateCount();
+}
+function el(t,c,html){const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;}
+
+function card(d){
+  const[r,c,chars,s1,s2,t1,t2,mean,opt]=d;
+  const key=r+'-'+c;
+  const cell=el('div','cell');cell.tabIndex=0;cell.dataset.key=key;
+  cell.dataset.chars=chars;
+  if(done.has(key))cell.classList.add('done');
+
+  let tag='';
+  if(opt&&opt.sandhi)tag='<span class="tag sandhi">変</span>';
+  else if(opt&&opt.half)tag='<span class="tag half">半</span>';
+
+  const py='<span style="color:'+T[t1]+'">'+s1+'</span> <span style="color:'+T[t2]+'">'+s2+'</span>';
+  const changed=(opt&&opt.sandhi)?'<div class="changed">口では → '+opt.sandhi+'</div>':'';
+
+  cell.innerHTML=
+    '<div class="topline"><div class="contours">'+contour(t1)+contour(t2)+'</div>'+tag+'</div>'+
+    '<div class="chars">'+chars+'</div>'+
+    '<div class="py">'+py+'</div>'+changed+
+    '<div class="mean">'+mean+'</div>'+
+    '<button class="play" aria-label="'+chars+' を再生" title="発音を再生">'+
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>';
+
+  cell.addEventListener('click',e=>{
+    if(e.target.closest('.play')){speak(chars,cell.querySelector('.play'));return;}
+    toggle(cell,key);
+  });
+  cell.addEventListener('keydown',e=>{
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(cell,key);}
+    if(e.key.toLowerCase()==='p'){speak(chars,cell.querySelector('.play'));}
+  });
+  return cell;
+}
+
+function toggle(cell,key){
+  if(done.has(key)){done.delete(key);cell.classList.remove('done');}
+  else{done.add(key);cell.classList.add('done');}
+  updateCount();saveDone();
+}
+function updateCount(){document.getElementById('cnt').textContent=done.size;}
+
+// ---- 音声合成（台湾華語優先） ----
+let voices=[],voice=null;
+function pickVoice(){
+  voices=speechSynthesis.getVoices()||[];
+  voice=voices.find(v=>/zh[-_]?TW/i.test(v.lang))
+      ||voices.find(v=>/zh[-_]?HK/i.test(v.lang))
+      ||voices.find(v=>/^zh/i.test(v.lang))||null;
+  const zhAny=voices.some(v=>/^zh/i.test(v.lang));
+  const tw=voices.some(v=>/zh[-_]?TW/i.test(v.lang));
+  if(zhAny&&!tw)document.getElementById('voicewarn').classList.add('show');
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged=pickVoice;
+}
+let curBtn=null;
+function speak(text,btn){
+  if(!('speechSynthesis' in window))return;
+  lastText=text;
+  speechSynthesis.cancel();
+  if(curBtn)curBtn.classList.remove('speaking');
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-TW';if(voice)u.voice=voice;u.rate=.78;u.pitch=1;
+  u.onend=()=>{btn.classList.remove('speaking');curBtn=null;};
+  btn.classList.add('speaking');curBtn=btn;
+  speechSynthesis.speak(u);
+}
+
+// ---- コントロール ----
+const wrap=document.querySelector('.wrap');
+function bindToggle(id,cls,onLabel,offLabel){
+  const b=document.getElementById(id);
+  b.addEventListener('click',()=>{
+    const on=wrap.classList.toggle(cls);
+    b.setAttribute('aria-pressed',on);
+    b.textContent=on?offLabel:onLabel;
+  });
+}
+bindToggle('tmean','hide-mean','意味を隠す','意味を表示');
+bindToggle('tpy','hide-py','ピンインを隠す','ピンインを表示');
+document.getElementById('reset').addEventListener('click',()=>{
+  done.clear();saveDone();
+  sdone.clear();saveSdone();
+  document.querySelectorAll('.cell.done').forEach(c=>c.classList.remove('done'));
+  updateCount();updateScnt();
+});
+
+// ---- 変調ドリル（不 / 一） ----
+// [chars, 前pinyin, 後pinyin, 前の実際の声調, 後の実際の声調, 意味, ルール, 焦点語が変化したか]
+const SAND_BU=[
+ ['不吃','bù','chī',4,1,'食べない','後1声 → bù',false],
+ ['不行','bù','xíng',4,2,'だめ','後2声 → bù',false],
+ ['不好','bù','hǎo',4,3,'良くない','後3声 → bù',false],
+ ['不是','bú','shì',2,4,'〜ではない','後4声 → bú',true],
+ ['不要','bú','yào',2,4,'要らない','後4声 → bú',true],
+];
+const SAND_YI=[
+ ['一杯','yì','bēi',4,1,'一杯','後1声 → yì',true],
+ ['一瓶','yì','píng',4,2,'1本(瓶)','後2声 → yì',true],
+ ['一起','yì','qǐ',4,3,'一緒に','後3声 → yì',true],
+ ['一件','yí','jiàn',2,4,'1着','後4声 → yí',true],
+ ['一個','yí','gè',2,4,'1個','後4声 → yí',true],
+ ['第一','dì','yī',4,1,'1番目','序数 → yī そのまま',false],
+ ['一月','yī','yuè',1,4,'1月','名称 → yī そのまま',false],
+];
+const SKEY='tone-drill:sandhi:v1';
+let sdone=new Set();
+function loadSdone(){try{const v=localStorage.getItem(SKEY);if(v)JSON.parse(v).forEach(k=>sdone.add(k));}catch(e){}}
+function saveSdone(){try{localStorage.setItem(SKEY,JSON.stringify([...sdone]));}catch(e){}}
+function updateScnt(){const e=document.getElementById('scnt');if(e)e.textContent=sdone.size;}
+
+function scard(d){
+  const[chars,s1,s2,t1,t2,mean,rule,changed]=d;
+  const cell=el('div','cell sm');cell.tabIndex=0;
+  if(sdone.has(chars))cell.classList.add('done');
+  const tag=changed?'<span class="tag sandhi">変</span>':'';
+  const py='<span style="color:'+T[t1]+'">'+s1+'</span> <span style="color:'+T[t2]+'">'+s2+'</span>';
+  cell.innerHTML=
+    '<div class="topline"><div class="contours">'+contour(t1)+contour(t2)+'</div>'+tag+'</div>'+
+    '<div class="chars">'+chars+'</div>'+
+    '<div class="py">'+py+'</div>'+
+    '<div class="mean">'+mean+'</div>'+
+    '<div class="rulecap">'+rule+'</div>'+
+    '<button class="play" aria-label="'+chars+' を再生" title="発音を再生">'+
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>';
+  cell.addEventListener('click',e=>{
+    if(e.target.closest('.play')){speak(chars,cell.querySelector('.play'));return;}
+    if(sdone.has(chars)){sdone.delete(chars);cell.classList.remove('done');}
+    else{sdone.add(chars);cell.classList.add('done');}
+    updateScnt();saveSdone();
+  });
+  cell.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()==='p')speak(chars,cell.querySelector('.play'));
+  });
+  return cell;
+}
+function buildSandhi(){
+  const bu=document.getElementById('rowBu'),yi=document.getElementById('rowYi');
+  bu.innerHTML='';yi.innerHTML='';
+  SAND_BU.forEach(d=>bu.appendChild(scard(d)));
+  SAND_YI.forEach(d=>yi.appendChild(scard(d)));
+  updateScnt();
+}
+
+// ---- 録音（スロット1つ・一時再生のみ・保存なし） ----
+let lastText=null;
+let mediaRec=null,chunks=[],recURL=null,recTimer=null,recStart=0;
+const recBtn=document.getElementById('recBtn');
+const recLabel=document.getElementById('recLabel');
+const playBtn=document.getElementById('playBtn');
+const cmpBtn=document.getElementById('cmpBtn');
+const recStatus=document.getElementById('recStatus');
+
+function setStatus(msg,isErr){recStatus.textContent=msg;recStatus.classList.toggle('err',!!isErr);}
+function hasRec(){return !!recURL;}
+function refreshBtns(){playBtn.disabled=!hasRec();cmpBtn.disabled=!hasRec();}
+
+function speakPromise(text){
+  return new Promise(res=>{
+    if(!text||!('speechSynthesis' in window))return res();
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-TW';if(voice)u.voice=voice;u.rate=.78;
+    u.onend=res;u.onerror=res;
+    speechSynthesis.speak(u);
+  });
+}
+function playRecording(){
+  if(!recURL)return;
+  const a=new Audio(recURL);a.play().catch(()=>{});
+}
+
+async function startRec(){
+  if(typeof MediaRecorder==='undefined'||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setStatus('この環境では録音が使えません。',true);
+    return;
+  }
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(e){
+    const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='SecurityError')
+      setStatus('マイクが拒否されました。アドレスバーのマイクアイコンから許可してください。',true);
+    else if(n==='NotFoundError'||n==='DevicesNotFoundError')
+      setStatus('マイクが見つかりません。入力デバイスの接続を確認してください。',true);
+    else if(n==='NotReadableError'||n==='TrackStartError')
+      setStatus('マイクが他のアプリで使用中の可能性があります。閉じてからもう一度。',true);
+    else
+      setStatus('マイクを開始できませんでした（'+(n||'不明')+'）。',true);
+    return;
+  }
+  chunks=[];
+  try{mediaRec=new MediaRecorder(stream);}
+  catch(e){mediaRec=new MediaRecorder(stream,{mimeType:'audio/webm'});}
+  mediaRec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+  mediaRec.onstop=()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    if(recURL)URL.revokeObjectURL(recURL);
+    const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'});
+    recURL=URL.createObjectURL(blob);
+    refreshBtns();setStatus('録音できました。「自分の声」または「お手本 → 自分」で確認。');
+  };
+  mediaRec.start();
+  recStart=Date.now();
+  recBtn.classList.add('recording');recLabel.textContent='停止';
+  setStatus('録音中…');
+  recTimer=setInterval(()=>{
+    const s=Math.floor((Date.now()-recStart)/1000);
+    recLabel.textContent='停止 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    if(s>=30)stopRec();
+  },250);
+}
+function stopRec(){
+  if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();
+  clearInterval(recTimer);
+  recBtn.classList.remove('recording');recLabel.textContent='録音';
+}
+recBtn.addEventListener('click',()=>{
+  if(recBtn.classList.contains('recording'))stopRec();else startRec();
+});
+playBtn.addEventListener('click',playRecording);
+cmpBtn.addEventListener('click',async()=>{
+  if(!hasRec())return;
+  if(lastText){setStatus('お手本 → 自分 …');await speakPromise(lastText);
+    setTimeout(playRecording,180);setStatus('');}
+  else{setStatus('先にカードの ▶ でお手本を聞くと、お手本→自分の順で比較できます。');playRecording();}
+});
+
+// init
+loadDone();loadSdone();build();buildSandhi();
+</script>
